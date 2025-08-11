@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Employees</title>
+
+    <style>
+         .users{
+            font-size:16px;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+    </style>
+
+    </style>
+</head>
+<body>
+<table>
+  <thead>
+    <tr>
+      <th>ID отдела</th>
+      <th>Работник</th>
+      <th>Должность</th>
+      <th>Руководители</th>
+        <th> Звонки за последние 24 часа</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for info in context %}
+      {% for employee in info.employee %}
+      <tr>
+        <td>{{ info.department_ID }}</td>
+        <td>
+            <a href="#" class="users" data-user-id="{{ employee.ID}}">
+                {{ employee.NAME }} {{ employee.LAST_NAME }}
+            </a>
+        </td>
+        <td>{{ employee.WORK_POSITION }}</td>
+        <td>{{ employee.personal_headers|join:', ' }}</td>
+        <td>{{ employee.calls_count }}</td>
+      </tr>
+      {% endfor %}
+    {% endfor %}
+  </tbody>
+</table>
+<a href="{% url 'call' %}"><button>Позвонить</button></a>
+<a href="{% url 'reload_start' %}"><button>На главную</button></a>
+<script src="https://api.bitrix24.com/api/v1/"></script>
+<script>
+    BX24.init(function (){
+        const links = document.querySelectorAll(".users");
+        links.forEach(function (link) {
+            link.onclick = function () {
+                const userId = this.dataset.userId;
+                BX24.openPath("/company/personal/user/" + userId + "/");
+            };
+        });
+    });
+</script>
+</body>
+</html>
